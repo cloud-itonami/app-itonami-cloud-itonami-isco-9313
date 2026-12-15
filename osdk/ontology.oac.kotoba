@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-9313
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.constructionlabourpractice.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-9313")
+  (:iri-base "https://itonami.cloud/ns/construction-labour-practice#")
+
+  (class :construction-labour-practice/SiteRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:construction-labour-practice/DomainGovernedArtifact])
+    (:primary-key :construction-labour-practice/entityId)
+    (:required [:construction-labour-practice/entityId :construction-labour-practice/siteCode :construction-labour-practice/location :construction-labour-practice/activeStatus :construction-labour-practice/lastInspection])
+    (:invariant "The actor pipeline must follow :intake -> :advise -> :govern -> :decide -> :commit with optional :request-approval and :hold branches.")
+    (:meaning "governed-actor"))
+
+  (class :construction-labour-practice/MaterialStaging
+    (:extends [:kotoba/Resource])
+    (:implements [:construction-labour-practice/DomainGovernedArtifact])
+    (:primary-key :construction-labour-practice/entityId)
+    (:required [:construction-labour-practice/entityId :construction-labour-practice/materialType :construction-labour-practice/quantity :construction-labour-practice/weightKg :construction-labour-practice/stagedAt])
+    (:invariant "Hard invariants are always enforced; no decision may bypass a hard invariant check.")
+    (:meaning "governor"))
+
+  (class :construction-labour-practice/DebrisClearanceTask
+    (:extends [:kotoba/Resource])
+    (:implements [:construction-labour-practice/DomainGovernedArtifact])
+    (:primary-key :construction-labour-practice/entityId)
+    (:required [:construction-labour-practice/entityId :construction-labour-practice/taskZone :construction-labour-practice/priority :construction-labour-practice/assignedTo :construction-labour-practice/completedAt])
+    (:invariant "Advice must be generated before governance; the :advise phase precedes :govern in the pipeline.")
+    (:meaning "advisor"))
+
+  (class :construction-labour-practice/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:construction-labour-practice/DomainGovernedArtifact])
+    (:primary-key :construction-labour-practice/entityId)
+    (:required [:construction-labour-practice/entityId :construction-labour-practice/decisionCode :construction-labour-practice/hardInvariant :construction-labour-practice/decidedAt :construction-labour-practice/rationale])
+    (:invariant "All audit entries are immutable once recorded; no mutation is permitted after write.")
+    (:meaning "audit-trail"))
+
+  (class :construction-labour-practice/LabourAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:construction-labour-practice/DomainGovernedArtifact])
+    (:primary-key :construction-labour-practice/entityId)
+    (:required [:construction-labour-practice/entityId :construction-labour-practice/adviceCategory :construction-labour-practice/recommendation :construction-labour-practice/riskScore :construction-labour-practice/advisedAt])
+    (:invariant "No debris clearance task may be assigned to a zone flagged as unsafe without governor approval.")
+    (:meaning "safety-boundary"))
+
+  (class :construction-labour-practice/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:construction-labour-practice/DomainGovernedArtifact])
+    (:primary-key :construction-labour-practice/entityId)
+    (:required [:construction-labour-practice/entityId :construction-labour-practice/pipelinePhase :construction-labour-practice/actorId :construction-labour-practice/recordedAt :construction-labour-practice/immutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable entry in the audit ledger recording state transitions in the actor pipeline."))
+
+  (relation :construction-labour-practice/siteContainsStaging
+    (:from :construction-labour-practice/SiteRecord)
+    (:to :construction-labour-practice/MaterialStaging)
+    (:foreign-key :construction-labour-practice/entityId))
+
+  (relation :construction-labour-practice/siteHasClearanceTask
+    (:from :construction-labour-practice/SiteRecord)
+    (:to :construction-labour-practice/DebrisClearanceTask)
+    (:foreign-key :construction-labour-practice/entityId))
+
+  (relation :construction-labour-practice/advisorRecommendsGovernor
+    (:from :construction-labour-practice/LabourAdvisor)
+    (:to :construction-labour-practice/GovernorDecision)
+    (:foreign-key :construction-labour-practice/entityId))
+
+  (relation :construction-labour-practice/governorDecisionAudited
+    (:from :construction-labour-practice/GovernorDecision)
+    (:to :construction-labour-practice/AuditLedgerEntry)
+    (:foreign-key :construction-labour-practice/entityId))
+
+  (relation :construction-labour-practice/clearanceTaskStagedFrom
+    (:from :construction-labour-practice/DebrisClearanceTask)
+    (:to :construction-labour-practice/MaterialStaging)
+    (:foreign-key :construction-labour-practice/entityId))
+
+  (action :construction-labour-practice/stage-materials
+    (:target :construction-labour-practice/MaterialStaging)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Stage a new batch of construction materials at a site for robot or worker handling."))
+
+  (action :construction-labour-practice/assign-debris-task
+    (:target :construction-labour-practice/DebrisClearanceTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign a debris clearance task to a robot or human worker within a site zone."))
+
+  (action :construction-labour-practice/record-governor-decision
+    (:target :construction-labour-practice/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a governor decision during the :govern phase of the actor pipeline."))
+
+  (action :construction-labour-practice/log-audit-entry
+    (:target :construction-labour-practice/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the audit ledger for a pipeline state transition."))
+
+  (action :construction-labour-practice/generate-advice
+    (:target :construction-labour-practice/LabourAdvisor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produce an advisory record from the Labour Advisor during the :advise phase."))
+
+)
