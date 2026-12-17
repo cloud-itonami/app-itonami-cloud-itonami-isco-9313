@@ -1,5 +1,3 @@
-export { assignDebrisTask } from './actions/assignDebrisTask.js';
-export { generateAdvice } from './actions/generateAdvice.js';
-export { logAuditEntry } from './actions/logAuditEntry.js';
-export { recordGovernorDecision } from './actions/recordGovernorDecision.js';
-export { stageMaterials } from './actions/stageMaterials.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
