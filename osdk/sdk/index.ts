@@ -1,22 +1,16 @@
-export {
-  assignDebrisTask,
-  generateAdvice,
-  logAuditEntry,
-  recordGovernorDecision,
-  stageMaterials,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  DebrisClearanceTask,
-  GovernorDecision,
-  LabourAdvisor,
-  MaterialStaging,
-  SiteRecord,
+  RepositoryAnchor,
+  Isco9313ConceptNode,
+  Isco9313CrosswalkEdge,
+  Isco9313Receipt,
+  Isco9313SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
